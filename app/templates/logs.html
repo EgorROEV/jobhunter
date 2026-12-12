@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Логи — AutoResume{% endblock %}
+{% block content %}
+<h1>Журнал событий</h1>
+<table>
+  <tr><th>Время</th><th>Действие</th><th>Пользователь</th><th>Данные</th></tr>
+  {% for log in logs %}
+  <tr>
+    <td class="muted" style="white-space:nowrap">{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') if log.created_at else '—' }}</td>
+    <td>{{ log.action }}</td>
+    <td>{{ log.user_id or '—' }}</td>
+    <td class="muted">{{ log.metadata_json }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

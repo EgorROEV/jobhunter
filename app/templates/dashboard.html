@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — AutoResume{% endblock %}
+{% block content %}
+<h1>Дашборд</h1>
+<div class="cards">
+  <div class="card"><div class="value">{{ stats.users_total }}</div><div class="label">пользователей</div></div>
+  <div class="card"><div class="value">{{ stats.users_new }}</div><div class="label">новых за 7 дней</div></div>
+  <div class="card"><div class="value">{{ stats.applications_total }}</div><div class="label">откликов всего</div></div>
+  <div class="card"><div class="value">{{ stats.sent_today }}</div><div class="label">отправлено сегодня</div></div>
+  <div class="card"><div class="value">{{ stats.paid_users }}</div><div class="label">платящих аккаунтов</div></div>
+  <div class="card"><div class="value">{{ stats.revenue }} ₽</div><div class="label">выручка (успешные платежи)</div></div>
+</div>
+
+<h2>Последние платежи</h2>
+{% if payments %}
+<table>
+  <tr><th>#</th><th>Пользователь</th><th>Тариф</th><th>Сумма</th><th>Провайдер</th><th>Статус</th><th>Дата</th></tr>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td>{{ p.user_id }}</td>
+    <td>{{ p.plan }}</td>
+    <td>{{ p.amount }} {{ p.currency }}</td>
+    <td>{{ p.provider }}</td>
+    <td><span class="pill {{ 'ok' if p.status == 'succeeded' else ('err' if p.status == 'failed' else '') }}">{{ p.status }}</span></td>
+    <td class="muted">{{ p.created_at.strftime('%d.%m %H:%M') if p.created_at else '—' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Платежей пока нет.</p>{% endif %}
+
+<h2>Журнал событий</h2>
+<table>
+  <tr><th>Время</th><th>Действие</th><th>Пользователь</th><th>Данные</th></tr>
+  {% for log in logs %}
+  <tr>
+    <td class="muted">{{ log.created_at.strftime('%d.%m %H:%M:%S') if log.created_at else '—' }}</td>
+    <td>{{ log.action }}</td>
+    <td>{{ log.user_id or '—' }}</td>
+    <td class="muted">{{ log.metadata_json }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

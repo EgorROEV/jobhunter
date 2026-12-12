@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Платежи — AutoResume{% endblock %}
+{% block content %}
+<h1>Платежи</h1>
+<p class="muted">Успешно оплачено: <strong>{{ total }} ₽</strong></p>
+<table>
+  <tr><th>#</th><th>Пользователь</th><th>Тариф</th><th>Сумма</th><th>Провайдер</th><th>Внешний ID</th><th>Статус</th><th>Дата</th></tr>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td>{{ p.user_id }}</td>
+    <td>{{ p.plan }}</td>
+    <td>{{ p.amount }} {{ p.currency }}</td>
+    <td>{{ p.provider }}</td>
+    <td class="muted">{{ p.external_id or '—' }}</td>
+    <td><span class="pill {{ 'ok' if p.status == 'succeeded' else ('err' if p.status == 'failed' else '') }}">{{ p.status }}</span></td>
+    <td class="muted">{{ p.created_at.strftime('%d.%m.%Y %H:%M') if p.created_at else '—' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

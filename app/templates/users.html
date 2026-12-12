@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — AutoResume{% endblock %}
+{% block content %}
+<h1>Пользователи</h1>
+<form method="get" action="/admin/users" style="display:flex; gap:8px; margin-bottom:16px; max-width:480px">
+  <input name="q" value="{{ q }}" placeholder="Поиск: имя, @username, email, должность">
+  <button type="submit">Найти</button>
+</form>
+<table>
+  <tr><th>ID</th><th>Telegram</th><th>Имя</th><th>Должность</th><th>Тариф</th><th>Лимит</th><th>Статус</th><th>Действия</th></tr>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.user.id }}</td>
+    <td>{{ row.user.telegram_id }}<div class="muted">@{{ row.user.username or '—' }}</div></td>
+    <td>{{ row.user.full_name or '—' }}<div class="muted">{{ row.user.email or row.user.phone or '' }}</div></td>
+    <td>{{ row.user.desired_position or '—' }}</td>
+    <td><span class="pill">{{ row.plan }}</span></td>
+    <td>{{ row.used }} / {{ row.limit }}</td>
+    <td>{% if row.user.is_blocked %}<span class="pill err">заблокирован</span>{% else %}<span class="pill ok">активен</span>{% endif %}</td>
+    <td>
+      <form class="inline" method="post" action="/admin/users/{{ row.user.id }}/toggle-block">
+        <button class="ghost" type="submit">{{ 'Разблокировать' if row.user.is_blocked else 'Блокировать' }}</button>
+      </form>
+      <form class="inline" method="post" action="/admin/users/{{ row.user.id }}/grant">
+        <select name="plan" style="width:auto; display:inline-block; padding:5px 8px">
+          <option value="pro">pro</option>
+          <option value="premium">premium</option>
+        </select>
+        <button class="ghost" type="submit">Выдать</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

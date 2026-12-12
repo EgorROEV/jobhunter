@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Настройки — AutoResume{% endblock %}
+{% block content %}
+<h1>Настройки</h1>
+<p class="muted">Изменения промптов и лимитов применяются без перезапуска.</p>
+{% if saved %}<div class="ok">Сохранено.</div>{% endif %}
+<form method="post" action="/admin/settings">
+  <h2>Лимиты откликов в день</h2>
+  <div class="cards">
+    {% for code in plans %}
+    <div class="card">
+      <div class="field" style="margin:0">
+        <label for="limit_{{ code }}">{{ code }}</label>
+        <input id="limit_{{ code }}" name="limit_{{ code }}" type="number" min="0" value="{{ plan_limits[code] }}">
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Промпты AI</h2>
+  {% for key, text in prompts.items() %}
+  <div class="field">
+    <label for="prompt_{{ key }}">{{ key }}</label>
+    <textarea id="prompt_{{ key }}" name="prompt_{{ key }}">{{ text }}</textarea>
+  </div>
+  {% endfor %}
+
+  <button type="submit">Сохранить</button>
+</form>
+{% endblock %}

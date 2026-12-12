@@ -49,6 +49,21 @@ docker compose up --build
 - **Платежи**: без `TELEGRAM_PAYMENT_TOKEN`/ЮKassa бот создаёт платёж в статусе
   `pending` и предлагает выдать доступ вручную из админки.
 
+## Подключение hh.ru (OAuth)
+
+1. Зарегистрируйте приложение на `https://dev.hh.ru/admin` и укажите redirect URI,
+   совпадающий с `HH_REDIRECT_URI` (по умолчанию
+   `http://127.0.0.1:3000/api/platforms/hh/callback`).
+2. Заполните в `.env`: `HH_CLIENT_ID`, `HH_CLIENT_SECRET`, `HH_REDIRECT_URI`.
+3. Пользователь открывает в боте «Площадки» → hh.ru и переходит по ссылке
+   `GET /api/platforms/hh/auth-url`; после подтверждения hh возвращает `code` на
+   callback, токены сохраняются зашифрованными (`TOKEN_ENCRYPTION_KEY`).
+4. Из `/resumes/mine` бот берёт список резюме: опубликованное выбирается
+   автоматически, другое можно выбрать вручную. Без `hh_resume_id` отклики на hh
+   не отправляются (статус `manual`).
+5. Access-токен обновляется автоматически по `refresh_token`; если обновление не
+   удалось, аккаунт помечается `expired` и его нужно подключить заново.
+
 ## API (кратко)
 
 `/docs` — интерактивная документация. Авторизация: `Authorization: Bearer <JWT>`,
